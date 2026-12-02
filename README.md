@@ -1,5 +1,4 @@
-
-
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -475,11 +474,297 @@
             <p id="emptyOrdersMsg">No buyer requests submitted yet.</p>
         </div>
 
+    </div>
+
+<script>
+   
+    let farmers = [
+        {
+            name: "Ramesh Kumar",
+            location: "Phagwara",
+            crops: "Tomatoes, Potatoes, Onions"
+        },
+        {
+            name: "Gurpreet Singh",
+            location: "Ludhiana",
+            crops: "Wheat, Mustard, Rice"
+        },
+        {
+            name: "Navdeep Kaur",
+            location: "Jalandhar",
+            crops: "Carrots, Spinach, Peas"
+        },
+        {
+            name: "Harjot Singh",
+            location: "Amritsar",
+            crops: "Cotton, Maize, Soybean"
+        },
+        {
+            name: "Amanpreet Kaur",
+            location: "Patiala",
+            crops: "Mangoes, Guava, Bananas"
+        }
+    ];
+
     
+    let products = [];
+    let orders = [];
+
+    let farmerForm = document.getElementById("farmerForm");
+    let produceForm = document.getElementById("produceForm");
+    let buyerForm = document.getElementById("buyerForm");
+
+    let farmersContainer =
+        document.getElementById("farmersContainer");
+
+    let cropFarmer =
+        document.getElementById("cropFarmer");
+
+    let produceList =
+        document.getElementById("produceList");
+
+    let productsContainer =
+        document.getElementById("productsContainer");
+
+    let orderList =
+        document.getElementById("orderList");
+
+  
+    function updateDashboard() {
+        document.getElementById("countFarmers").textContent =
+            farmers.length;
+
+        document.getElementById("countProducts").textContent =
+            products.length;
+
+        document.getElementById("countOrders").textContent =
+            orders.length;
+    }
+
+   
+    function displayFarmers() {
+        farmersContainer.innerHTML = "";
+        cropFarmer.innerHTML = "";
+
+        farmers.forEach(function(farmer, index) {
+            let card = document.createElement("div");
+            card.className = "card";
+
+            let name = document.createElement("h3");
+            name.textContent = farmer.name;
+
+            let location = document.createElement("p");
+            location.textContent = "Location: " + farmer.location;
+
+            let crops = document.createElement("p");
+            crops.textContent = "Crops: " + farmer.crops;
+
+            card.appendChild(name);
+            card.appendChild(location);
+            card.appendChild(crops);
+
+            farmersContainer.appendChild(card);
+
+            // Add farmer to dropdown
+            let option = document.createElement("option");
+            option.value = index;
+            option.textContent = farmer.name;
+
+            cropFarmer.appendChild(option);
+        });
+    }
+
+  
+    farmerForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        let name = document.getElementById("farmerName").value.trim();
+        let location = document.getElementById("farmerLocation").value.trim();
+        let crops = document.getElementById("farmerCrops").value.trim();
+
+        let message = document.getElementById("farmerMsg");
+
+        if (name === "" || location === "" || crops === "") {
+            message.textContent = "Please fill all farmer details.";
+            message.className = "error-msg";
+            return;
+        }
+
+        farmers.push({
+            name: name,
+            location: location,
+            crops: crops
+        });
+
+        displayFarmers();
+        updateDashboard();
+
+        message.textContent = "Farmer registered successfully!";
+        message.className = "success-msg";
+
+        farmerForm.reset();
+    });
+
+
+    produceForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        let farmerIndex = cropFarmer.value;
+        let cropName = document.getElementById("cropName").value.trim();
+        let quantity = Number(document.getElementById("cropQuantity").value);
+        let price = Number(document.getElementById("cropPrice").value);
+
+        let message = document.getElementById("produceMsg");
+
+        if (cropName === "" || quantity <= 0 || price <= 0 ||
+            document.getElementById("cropQuantity").value === "" ||
+            document.getElementById("cropPrice").value === "") {
+
+            message.textContent = "Enter valid product details.";
+            message.className = "error-msg";
+            return;
+        }
+
+        let product = {
+            name: cropName,
+            farmer: farmers[farmerIndex].name,
+            quantity: quantity,
+            price: price
+        };
+
+        products.push(product);
+
+        displayProducts();
+        updateDashboard();
+
+        message.textContent = "Produce added successfully!";
+        message.className = "success-msg";
+
+        produceForm.reset();
+    });
+
+    
+    function displayProducts() {
+        productsContainer.innerHTML = "";
+        produceList.innerHTML = "";
+
+        products.forEach(function(product) {
+            // Product market card
+            let card = document.createElement("div");
+            card.className = "card";
+
+            let name = document.createElement("h3");
+            name.textContent = product.name;
+
+            let farmer = document.createElement("p");
+            farmer.textContent = "Farmer: " + product.farmer;
+
+            let quantity = document.createElement("p");
+            quantity.textContent = "Quantity: " + product.quantity + " kg";
+
+            let price = document.createElement("p");
+            price.textContent = "Price: ₹" + product.price + " / kg";
+
+            card.appendChild(name);
+            card.appendChild(farmer);
+            card.appendChild(quantity);
+            card.appendChild(price);
+
+            productsContainer.appendChild(card);
+
+            
+            let row = document.createElement("tr");
+
+            row.innerHTML =
+                "<td>" + product.name + "</td>" +
+                "<td>" + product.farmer + "</td>" +
+                "<td>" + product.quantity + "</td>" +
+                "<td>₹" + product.price + "</td>" +
+                "<td>Available</td>";
+
+            produceList.appendChild(row);
+        });
+    }
+
+    // Submit buyer request
+    buyerForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        let name = document.getElementById("buyerName").value.trim();
+        let phone = document.getElementById("buyerPhone").value.trim();
+        let product = document.getElementById("buyerProduct").value.trim();
+        let quantity = Number(document.getElementById("buyerQuantity").value);
+        let date = document.getElementById("deliveryDate").value;
+
+        let message = document.getElementById("buyerMsg");
+
+        if (name === "" || phone === "" || product === "" || date === "" ||
+            quantity <= 0 ||
+            document.getElementById("buyerQuantity").value === "") {
+
+            message.textContent = "Please fill all details correctly.";
+            message.className = "error-msg";
+            return;
+        }
+
+        if (!/^\d{10}$/.test(phone)) {
+            message.textContent = "Enter a valid 10-digit phone number.";
+            message.className = "error-msg";
+            return;
+        }
+
+        let order = {
+            name: name,
+            phone: phone,
+            product: product,
+            quantity: quantity,
+            date: date,
+            status: "Pending"
+        };
+
+        orders.push(order);
+
+        displayOrders();
+        updateDashboard();
+
+        message.textContent = "Buyer request submitted successfully!";
+        message.className = "success-msg";
+
+        buyerForm.reset();
+    });
+
+    // Display orders
+    function displayOrders() {
+        orderList.innerHTML = "";
+
+        document.getElementById("emptyOrdersMsg").textContent =
+            orders.length === 0 ? "No buyer requests submitted yet." : "";
+
+        orders.forEach(function(order) {
+            let row = document.createElement("tr");
+
+            row.innerHTML =
+                "<td>" + order.name + "</td>" +
+                "<td>" + order.phone + "</td>" +
+                "<td>" + order.product + "</td>" +
+                "<td>" + order.quantity + "</td>" +
+                "<td>" + order.date + "</td>" +
+                "<td>" + order.status + "</td>";
+
+            orderList.appendChild(row);
+        });
+    }
+
+    // Run when website opens
+    displayFarmers();
+    displayProducts();
+    displayOrders();
+    updateDashboard();
+</script>
+</body>
+</html>
+
 
     <footer>
-        <p>@ 2026 Farmers Retail | KISAAN CONNECT</p>
+        <p>@ 2026 Farmers Retail | Supporting Farmers</p>
     </footer>
-
-
-</body> 
